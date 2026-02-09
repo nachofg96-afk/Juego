@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Juego de Detectives - ¿Dónde está el ladrón?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Tailwind CSS desde CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Ajustes mínimos adicionales */
+    .emoji-city {
+      font-size: 4rem;
+      line-height: 1;
+    }
+    .emoji-suspect {
+      font-size: 3rem;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center">
+  <div class="max-w-4xl w-full p-4 sm:p-8">
+    <!-- Contenedor principal -->
+    <div class="bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 sm:p-10 space-y-6">
+      <header class="text-center space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-amber-300">
+          🕵️‍♀️ Juego de Detectives: ¿Dónde está el ladrón?
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300">
+          Persigue al ladrón por el mundo, interpreta las pistas, aprende sobre las ciudades y atrápalo antes de que escape.
+        </p>
+      </header>
+
+      <!-- Instrucciones para abrir el archivo -->
+      <section class="bg-slate-900/60 border border-slate-700 rounded-xl p-4 text-sm sm:text-base">
+        <h2 class="font-semibold text-amber-200 mb-2">Cómo abrir y jugar</h2>
+        <ul class="list-disc list-inside space-y-1">
+          <li><strong>1.</strong> Guarda este código en un archivo llamado, por ejemplo, <span class="font-mono">detective.html</span>.</li>
+          <li><strong>2.</strong> Haz doble clic sobre el archivo para abrirlo en tu navegador.</li>
+          <li><strong>3.</strong> Lee el escenario inicial, pulsa <strong>“Comenzar persecución”</strong> y sigue las pistas.</li>
+          <li><strong>4.</strong> Elige el destino correcto, acumula puntos y, al final, identifica al ladrón entre los sospechosos.</li>
+        </ul>
+      </section>
+
+      <!-- Panel de estado -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm sm:text-base">
+        <div class="flex flex-wrap gap-3">
+          <div class="bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2">
+            <span class="text-slate-400">Puntuación:</span>
+            <span id="score" class="font-bold text-emerald-300">0</span>
+          </div>
+          <div class="bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2">
+            <span class="text-slate-400">Ronda:</span>
+            <span id="round" class="font-bold text-sky-300">-</span>
+          </div>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2">
+          <span class="text-slate-400">Tiempo de la ronda:</span>
+          <span id="timer" class="font-mono text-amber-300">0.0 s</span>
+        </div>
+      </section>
+
+      <!-- Escenario / contenido dinámico -->
+      <main id="game-container" class="space-y-6">
+        <!-- Escenario inicial -->
+        <section id="intro-section" class="space-y-4">
+          <div class="flex flex-col items-center text-center space-y-3">
+            <div class="emoji-city">🗼</div>
+            <h2 class="text-2xl font-bold text-amber-200">Robo en París</h2>
+            <p class="text-slate-200">
+              Son las 3:17 de la madrugada en París. Las alarmas del museo han sonado: 
+              alguien ha robado una joya histórica de valor incalculable. 
+              Las cámaras de seguridad muestran a una figura encapuchada huyendo entre las sombras.
+            </p>
+            <p class="text-slate-300">
+              Tu misión como detective internacional es seguir el rastro del ladrón por distintas ciudades del mundo,
+              descifrar las pistas y, al final, identificar quién es el culpable.
+            </p>
+          </div>
+          <div class="flex justify-center">
+            <button id="start-btn"
+              class="px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold shadow-lg shadow-emerald-500/30 transition">
+              Comenzar persecución
+            </button>
+          </div>
+        </section>
+
+        <!-- Sección de ciudad / pistas / opciones -->
+        <section id="city-section" class="hidden space-y-5">
+          <div class="flex flex-col items-center text-center space-y-2">
+            <div id="city-emoji" class="emoji-city">🌍</div>
+            <h2 id="city-title" class="text-2xl font-bold text-amber-200">Ciudad</h2>
+            <p id="city-scenario" class="text-slate-200">
+              Escenario de la ciudad actual.
+            </p>
+          </div>
+
+          <div class="bg-slate-900/60 border border-slate-700 rounded-xl p-4 space-y-3">
+            <h3 class="font-semibold text-sky-200">Pistas sobre el próximo destino</h3>
+            <ul id="clues-list" class="list-disc list-inside space-y-1 text-slate-200">
+              <!-- Pistas dinámicas -->
+            </ul>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-semibold text-sky-200">¿A qué ciudad huye ahora el ladrón?</h3>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Botones de opciones -->
+            </div>
+          </div>
+
+          <div id="feedback" class="text-center text-sm sm:text-base font-semibold"></div>
+
+          <div id="city-facts" class="hidden bg-slate-900/60 border border-slate-700 rounded-xl p-4 text-sm sm:text-base text-slate-200">
+            <!-- Datos educativos -->
+          </div>
+
+          <div class="flex justify-end">
+            <button id="next-btn"
+              class="hidden px-5 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold shadow-md shadow-amber-400/30 transition">
+              Siguiente ciudad
+            </button>
+          </div>
+        </section>
+
+        <!-- Sección final: sospechosos -->
+        <section id="final-section" class="hidden space-y-5">
+          <div class="flex flex-col items-center text-center space-y-3">
+            <div class="emoji-city">🚨</div>
+            <h2 class="text-2xl font-bold text-amber-200">¡Última fase: identifica al ladrón!</h2>
+            <p class="text-slate-200">
+              Has seguido al ladrón por todo el mundo. Ahora, la policía internacional ha detenido a varios sospechosos.
+              Solo uno de ellos coincide con el perfil que has ido descubriendo durante la persecución.
+            </p>
+            <p class="text-slate-300 text-sm sm:text-base">
+              Recuerda: el ladrón parecía moverse con soltura por ciudades con una fuerte historia artística y cultural,
+              y hablaba varios idiomas europeos.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Sospechosos -->
+            <button data-suspect="0"
+              class="suspect-btn flex flex-col items-center gap-2 bg-slate-900/60 border border-slate-700 rounded-xl p-4 hover:border-emerald-400 transition">
+              <div class="emoji-suspect">🧔‍♂️</div>
+              <div class="font-semibold text-slate-100">Alejandro “El Zorro” Ruiz</div>
+              <p class="text-xs text-slate-300 text-center">
+                Experto en joyas, suele operar en mercados de América Latina.
+              </p>
+            </button>
+
+            <button data-suspect="1"
+              class="suspect-btn flex flex-col items-center gap-2 bg-slate-900/60 border border-slate-700 rounded-xl p-4 hover:border-emerald-400 transition">
+              <div class="emoji-suspect">🧑‍🎨</div>
+              <div class="font-semibold text-slate-100">Claire “La Sombra” Dubois</div>
+              <p class="text-xs text-slate-300 text-center">
+                Políglota, amante del arte europeo, se mueve entre museos y galerías.
+              </p>
+            </button>
+
+            <button data-suspect="2"
+              class="suspect-btn flex flex-col items-center gap-2 bg-slate-900/60 border border-slate-700 rounded-xl p-4 hover:border-emerald-400 transition">
+              <div class="emoji-suspect">🧑‍💻</div>
+              <div class="font-semibold text-slate-100">Kenji “El Fantasma” Sato</div>
+              <p class="text-xs text-slate-300 text-center">
+                Hacker especializado en robos digitales, casi nunca viaja físicamente.
+              </p>
+            </button>
+          </div>
+
+          <div id="final-feedback" class="text-center text-base sm:text-lg font-semibold"></div>
+
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-3 items-center">
+            <div class="text-sm sm:text-base text-slate-300">
+              Puntuación final: <span id="final-score" class="font-bold text-emerald-300">0</span> puntos
+            </div>
+            <button id="restart-btn"
+              class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold shadow-md shadow-emerald-500/30 transition">
+              Jugar de nuevo
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Datos del juego
+    // -----------------------------
+    const cities = [
+      {
+        id: "paris",
+        name: "París",
+        emoji: "🗼",
+        scenario:
+          "Tras el robo en el museo, revisas las cámaras y descubres que el ladrón tomó un vuelo justo después del golpe.",
+        clues: [
+          "La ciudad de destino está atravesada por un río muy famoso.",
+          "Es conocida por su antigua universidad y por una catedral gótica impresionante.",
+          "Su país tiene forma de bota en el mapa."
+        ],
+        options: ["Roma", "Florencia", "Venecia"],
+        correctIndex: 1,
+        facts:
+          "París es conocida como la 'Ciudad de la Luz' y alberga el Museo del Louvre, uno de los más grandes del mundo. La Torre Eiffel fue construida para la Exposición Universal de 1889."
+      },
+      {
+        id: "florencia",
+        name: "Florencia",
+        emoji: "🏛️",
+        scenario:
+          "Llegas a Florencia, cuna del Renacimiento. El ladrón ha dejado un rastro entre galerías de arte y puentes históricos.",
+        clues: [
+          "La siguiente ciudad es una isla-ciudad famosa por sus canales.",
+          "En esta ciudad no hay casi coches; la gente se mueve en barco.",
+          "Es famosa por sus máscaras de carnaval."
+        ],
+        options: ["Venecia", "Lisboa", "Atenas"],
+        correctIndex: 0,
+        facts:
+          "Florencia fue el hogar de artistas como Leonardo da Vinci y Miguel Ángel. Su catedral, Santa Maria del Fiore, es famosa por su enorme cúpula diseñada por Brunelleschi."
+      },
+      {
+        id: "venecia",
+        name: "Venecia",
+        emoji: "🚤",
+        scenario:
+          "En Venecia, las góndolas se deslizan silenciosas mientras sigues la pista del ladrón por callejones estrechos y puentes.",
+        clues: [
+          "La próxima ciudad está en un país que es a la vez europeo y asiático.",
+          "Es famosa por una gran basílica con cúpulas y por el Gran Bazar.",
+          "Su antiguo nombre fue Bizancio y luego Constantinopla."
+        ],
+        options: ["Estambul", "Moscú", "El Cairo"],
+        correctIndex: 0,
+        facts:
+          "Venecia fue una poderosa república marítima. Está construida sobre más de 100 pequeñas islas en una laguna del mar Adriático."
+      },
+      {
+        id: "estambul",
+        name: "Estambul",
+        emoji: "🕌",
+        scenario:
+          "En Estambul, la ciudad entre dos continentes, descubres que el ladrón ha cambiado de ruta y se dirige hacia el oeste.",
+        clues: [
+          "La siguiente ciudad es famosa por un gran reloj en una torre.",
+          "En esta ciudad se conduce por la izquierda.",
+          "Es la capital de un país que fue un gran imperio marítimo."
+        ],
+        options: ["Londres", "Dublín", "Sídney"],
+        correctIndex: 0,
+        facts:
+          "Estambul se extiende entre Europa y Asia, separada por el estrecho del Bósforo. La basílica de Santa Sofía y la Mezquita Azul son algunos de sus monumentos más emblemáticos."
+      },
+      {
+        id: "londres",
+        name: "Londres",
+        emoji: "🎡",
+        scenario:
+          "En Londres, la niebla y la lluvia acompañan tu investigación. El ladrón parece sentirse cómodo en grandes capitales culturales.",
+        clues: [
+          "La próxima ciudad está en el hemisferio sur.",
+          "Es famosa por una enorme estatua de un Cristo en la cima de una montaña.",
+          "Se habla portugués y el país es conocido por el carnaval y el fútbol."
+        ],
+        options: ["Buenos Aires", "Río de Janeiro", "Ciudad de México"],
+        correctIndex: 1,
+        facts:
+          "Londres es la capital del Reino Unido y alberga el Big Ben, el Palacio de Buckingham y el London Eye. Es una de las ciudades más multiculturales del mundo."
+      },
+      {
+        id: "rio",
+        name: "Río de Janeiro",
+        emoji: "🌴",
+        scenario:
+          "En Río de Janeiro, entre playas y montañas, la persecución llega a su punto culminante. El ladrón está a punto de ser acorralado.",
+        clues: [
+          "La policía internacional ha rastreado al ladrón: no hay más ciudades, solo queda identificarlo.",
+          "Sabes que domina varios idiomas europeos y se mueve entre museos.",
+          "También tiene un gusto refinado por el arte y las joyas."
+        ],
+        options: ["Volver a París", "Seguir a otra ciudad", "Pasar a la fase final"],
+        correctIndex: 2,
+        facts:
+          "Río de Janeiro es famosa por el Cristo Redentor, el Pan de Azúcar y sus playas como Copacabana e Ipanema. Su carnaval es uno de los más grandes y coloridos del mundo."
+      }
+    ];
+
+    const suspects = [
+      { id: 0, name: "Alejandro “El Zorro” Ruiz" },
+      { id: 1, name: "Claire “La Sombra” Dubois" }, // correcto
+      { id: 2, name: "Kenji “El Fantasma” Sato" }
+    ];
+    const correctSuspectIndex = 1;
+
+    // -----------------------------
+    // Estado del juego
+    // -----------------------------
+    let currentCityIndex = -1;
+    let score = 0;
+    let round = 0;
+    let roundStartTime = null;
+    let timerInterval = null;
+    let gameStarted = false;
+
+    // -----------------------------
+    // Referencias al DOM
+    // -----------------------------
+    const introSection = document.getElementById("intro-section");
+    const citySection = document.getElementById("city-section");
+    const finalSection = document.getElementById("final-section");
+
+    const startBtn = document.getElementById("start-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    const scoreSpan = document.getElementById("score");
+    const roundSpan = document.getElementById("round");
+    const timerSpan = document.getElementById("timer");
+
+    const cityEmoji = document.getElementById("city-emoji");
+    const cityTitle = document.getElementById("city-title");
+    const cityScenario = document.getElementById("city-scenario");
+    const cluesList = document.getElementById("clues-list");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackDiv = document.getElementById("feedback");
+    const cityFactsDiv = document.getElementById("city-facts");
+
+    const finalFeedback = document.getElementById("final-feedback");
+    const finalScoreSpan = document.getElementById("final-score");
+
+    const suspectButtons = document.querySelectorAll(".suspect-btn");
+
+    // -----------------------------
+    // Funciones de utilidad
+    // -----------------------------
+    function startTimer() {
+      roundStartTime = performance.now();
+      timerSpan.textContent = "0.0 s";
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!roundStartTime) return;
+        const elapsed = (performance.now() - roundStartTime) / 1000;
+        timerSpan.textContent = elapsed.toFixed(1) + " s";
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (!roundStartTime) return 0;
+      const elapsed = (performance.now() - roundStartTime) / 1000;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      roundStartTime = null;
+      return elapsed;
+    }
+
+    function calculatePoints(isCorrect, timeSeconds) {
+      if (!isCorrect) return 0;
+      const base = 100;
+      const penalty = Math.min(80, Math.floor(timeSeconds * 5)); // 5 puntos por segundo, máx 80
+      return Math.max(10, base - penalty); // mínimo 10 puntos si acierta
+    }
+
+    function showCity(index) {
+      const city = cities[index];
+      currentCityIndex = index;
+      round = index + 1;
+      roundSpan.textContent = `${round}/${cities.length}`;
+
+      cityEmoji.textContent = city.emoji;
+      cityTitle.textContent = city.name;
+      cityScenario.textContent = city.scenario;
+
+      // Pistas
+      cluesList.innerHTML = "";
+      city.clues.forEach(clue => {
+        const li = document.createElement("li");
+        li.textContent = clue;
+        cluesList.appendChild(li);
+      });
+
+      // Opciones
+      optionsContainer.innerHTML = "";
+      city.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.className =
+          "option-btn w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 hover:border-amber-300 hover:bg-slate-800 text-sm sm:text-base transition";
+        btn.dataset.index = i;
+        btn.addEventListener("click", () => handleOptionClick(i));
+        optionsContainer.appendChild(btn);
+      });
+
+      feedbackDiv.textContent = "";
+      feedbackDiv.className = "text-center text-sm sm:text-base font-semibold";
+      cityFactsDiv.classList.add("hidden");
+      cityFactsDiv.textContent = "";
+      nextBtn.classList.add("hidden");
+
+      startTimer();
+    }
+
+    function handleOptionClick(optionIndex) {
+      const city = cities[currentCityIndex];
+      const time = stopTimer();
+      const isCorrect = optionIndex === city.correctIndex;
+      const points = calculatePoints(isCorrect, time);
+      score += points;
+      scoreSpan.textContent = score;
+
+      // Desactivar botones
+      const optionButtons = optionsContainer.querySelectorAll(".option-btn");
+      optionButtons.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add("opacity-60", "cursor-not-allowed");
+      });
+
+      if (isCorrect) {
+        feedbackDiv.textContent = `✅ ¡Correcto! Has ganado ${points} puntos. Tiempo: ${time.toFixed(1)} s.`;
+        feedbackDiv.classList.add("text-emerald-300");
+      } else {
+        const correctCityName = city.options[city.correctIndex];
+        feedbackDiv.textContent = `❌ Incorrecto. El destino correcto era ${correctCityName}. No ganas puntos en esta ronda.`;
+        feedbackDiv.classList.add("text-rose-300");
+      }
+
+      // Mostrar datos educativos
+      cityFactsDiv.textContent = city.facts;
+      cityFactsDiv.classList.remove("hidden");
+
+      // Mostrar botón siguiente (o final)
+      nextBtn.textContent =
+        currentCityIndex === cities.length - 1 ? "Ir a la fase final" : "Siguiente ciudad";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function goToNextCityOrFinal() {
+      if (currentCityIndex < cities.length - 1) {
+        showCity(currentCityIndex + 1);
+      } else {
+        // Ir a fase final
+        citySection.classList.add("hidden");
+        finalSection.classList.remove("hidden");
+        finalScoreSpan.textContent = score;
+        finalFeedback.textContent = "Elige al sospechoso que crees que es el ladrón.";
+        finalFeedback.className = "text-center text-base sm:text-lg font-semibold text-sky-200";
+      }
+    }
+
+    function resetGame() {
+      score = 0;
+      round = 0;
+      currentCityIndex = -1;
+      scoreSpan.textContent = "0";
+      roundSpan.textContent = "-";
+      timerSpan.textContent = "0.0 s";
+      finalFeedback.textContent = "";
+      finalScoreSpan.textContent = "0";
+      introSection.classList.remove("hidden");
+      citySection.classList.add("hidden");
+      finalSection.classList.add("hidden");
+      gameStarted = false;
+    }
+
+    // -----------------------------
+    // Eventos
+    // -----------------------------
+    startBtn.addEventListener("click", () => {
+      gameStarted = true;
+      introSection.classList.add("hidden");
+      citySection.classList.remove("hidden");
+      showCity(0);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      goToNextCityOrFinal();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      resetGame();
+    });
+
+    suspectButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const chosenIndex = parseInt(btn.dataset.suspect, 10);
+        suspectButtons.forEach(b => {
+          b.disabled = true;
+          b.classList.add("opacity-60", "cursor-not-allowed");
+        });
+
+        if (chosenIndex === correctSuspectIndex) {
+          finalFeedback.textContent =
+            `🎉 ¡Excelente trabajo, detective! Has identificado correctamente a ${suspects[chosenIndex].name}. El ladrón ha sido capturado.`;
+          finalFeedback.className =
+            "text-center text-base sm:text-lg font-semibold text-emerald-300";
+          // Bonus por identificar al ladrón
+          score += 150;
+          finalScoreSpan.textContent = score;
+        } else {
+          finalFeedback.textContent =
+            `😬 Has señalado a la persona equivocada. El verdadero ladrón era ${suspects[correctSuspectIndex].name}. Aun así, tu investigación ha sido valiosa.`;
+          finalFeedback.className =
+            "text-center text-base sm:text-lg font-semibold text-rose-300";
+        }
+      });
+    });
+
+    // Iniciar en estado inicial
+    resetGame();
+  </script>
+</body>
+</html>
